@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111126">
+  <title>5to aniversario</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="locked">
+  <audio id="music" src="musica.mp3" loop preload="metadata"></audio>
+  <div class="sky" aria-hidden="true"><canvas id="sky"></canvas></div>
+  <nav id="dots" class="dots" aria-label="Navegar por los recuerdos"></nav>
+  <main id="story" class="story" aria-label="Nuestra historia">
+    <section class="screen intro" id="inicio" aria-label="Inicio">
+      <div class="content intro-content">
+        <p class="eyebrow"><span>✦</span> NUESTRO PEQUEÑO UNIVERSO <span>✦</span></p>
+        <div class="hero-heart" aria-hidden="true">♥</div>
+        <p class="for-you">Para ti, mi amor</p>
+        <h1 id="introTitle">Una sorpresa para ti</h1>
+        <p class="since"><span aria-hidden="true">♡</span> Juntos desde el 18 de diciembre de 2021</p>
+        <div class="counter" aria-label="Tiempo que llevamos juntos">
+          <div class="counter-card"><strong id="years">--</strong><span>AÑOS</span></div>
+          <div class="counter-card"><strong id="months">--</strong><span>MESES</span></div>
+          <div class="counter-card"><strong id="days">--</strong><span>DÍAS</span></div>
+        </div>
+        <div id="clock" class="clock">00 : 00 : 00</div>
+        <p class="total-days">✧ &nbsp; Son <strong id="totalDays">...</strong> días de amor &nbsp; ✧</p>
+        <div class="anniversary">
+          <p id="anniversaryLabel">Nuestro quinto aniversario</p>
+          <strong id="countdown">Calculando…</strong>
+          <small>18 de diciembre de 2026</small>
+        </div>
+        <p class="signature-intro">Con todo mi amor, siempre.</p>
+        <div class="gate" id="gate">
+          <p class="gate-status" id="gateStatus" role="status">♡ Nuestra historia se abrirá al cumplir cinco años.</p>
+          <button class="begin gate-button" id="gateButton" type="button" hidden>Introducir contraseña <span aria-hidden="true">♡</span></button>
+          <p class="gate-hint" id="gateHint">Toca la pantalla para escuchar nuestra canción.</p>
+        </div>
+        <button class="begin" type="button" data-go="1">Nuestra historia <span aria-hidden="true">↓</span></button>
+      </div>
+      <div class="swipe-hint" aria-hidden="true"><span></span>Desliza para continuar</div>
+    </section>
+    <section class="screen letter" id="carta" aria-label="Una carta para ti">
+      <div class="content letter-content">
+        <p class="eyebrow">✦ &nbsp; UNA CARTA PARA TI &nbsp; ✦</p>
+        <div class="heart-rule" aria-hidden="true"><span></span>♥<span></span></div>
+        <h2>Mi lugar favorito<br>siempre eres tú.</h2>
+        <blockquote class="letter-card">
+          Desde el primer día en que te vi, supe que mi vida jamás volvería a ser la misma. Cada momento a tu lado es una bendición, cada sonrisa tuya ilumina mi mundo. Eres mi refugio, mi paz y mi mayor aventura. Te amo más de lo que las palabras pueden expresar.
+        </blockquote>
+        <p class="letter-signature">Amo tus locuras ♡</p>
+        <button class="begin" type="button" data-go="2">Nuestros recuerdos <span aria-hidden="true">↓</span></button>
+      </div>
+    </section>
+    <!-- Las 25 viñetas de fotos se crean aquí automáticamente. -->
+    <template id="memory-template">
+      <section class="screen memory">
+        <div class="content memory-content">
+          <header class="memory-header">
+            <div class="moment-badge"><span aria-hidden="true">▣</span> Momentos <small class="moment-number"></small></div>
+            <p class="moment-date"></p>
+            <div class="mini-rule" aria-hidden="true">✧ <span></span> ✧</div>
+          </header>
+          <div class="photo-stage">
+            <button class="arrow previous" type="button" aria-label="Recuerdo anterior">‹</button>
+            <figure class="polaroid">
+              <div class="photo-wrap"><img alt="" loading="lazy" decoding="async"><div class="photo-fallback" hidden><span>♡</span><p></p></div></div>
+              <figcaption>Un pedacito de nosotros <span>♡</span></figcaption>
+            </figure>
+            <button class="arrow next" type="button" aria-label="Siguiente recuerdo">›</button>
+          </div>
+          <div class="memory-caption"><p class="caption-date"></p><p class="caption-message"></p></div>
+          <p class="memory-hint">Desliza o toca las viñetas para continuar</p>
+        </div>
+      </section>
+    </template>
+    <!-- Las dos dedicatorias finales se crean después de la foto 25. -->
+    <template id="letter-template">
+      <section class="screen letter final-letter">
+        <div class="content letter-content">
+          <p class="eyebrow"></p>
+          <div class="heart-rule" aria-hidden="true"><span></span>♥<span></span></div>
+          <h2></h2>
+          <blockquote class="letter-card"></blockquote>
+          <p class="letter-signature"></p>
+          <button class="begin" type="button" data-go=""> <span aria-hidden="true">↓</span></button>
+        </div>
+      </section>
+    </template>
+  </main>
+  <dialog id="passwordDialog" class="password-dialog" aria-labelledby="passwordTitle">
+    <form id="passwordForm">
+      <button type="button" id="closePassword" class="close-password" aria-label="Cerrar">×</button>
+      <div class="password-heart" aria-hidden="true">♡</div>
+      <p class="eyebrow">✦ NUESTRO PEQUEÑO UNIVERSO ✦</p>
+      <h2 id="passwordTitle">Nuestra fecha especial</h2>
+      <p>Escribe la contraseña para abrir nuestra historia.</p>
+      <label for="passwordInput">Contraseña</label>
+      <input id="passwordInput" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••••" required>
+      <p id="passwordError" class="password-error" role="alert"></p>
+      <button class="begin" type="submit">Abrir nuestra historia <span aria-hidden="true">♥</span></button>
+    </form>
+  </dialog>
+  <script>
+    // ==============================================================
+    // CONFIGURACIÓN DEL BLOQUEO (cambia true/false y guarda el archivo).
+    // true = bloqueo real hasta el 18/12/2026 y contraseña al entrar.
+    // false = acceso directo para revisar todas las páginas.
+    // SIMULAR_ANIVERSARIO = true permite probar la contraseña antes de la fecha.
+    // Para publicar: ACTIVAR_BLOQUEO = true y SIMULAR_ANIVERSARIO = false.
+    // ==============================================================
+    const ACTIVAR_BLOQUEO = true;
+    const SIMULAR_ANIVERSARIO = false;
+    const CONTRASENA = "181221";
+
+    // ==============================================================
+    // EDITA AQUÍ LAS DOS DEDICATORIAS FINALES.
+    // Puedes escribir varios párrafos entre las comillas invertidas (`).
+    // ==============================================================
+    const dedicatorias = [
+      {
+        titulo: "Para ti, mi preciosa",
+        texto: `Hemos vivido tantos momentos juntos durante estos cinco años,
+        momentos que siempre llevaré en mi corazón. Hemos compartido alegrías, 
+        aventuras y recuerdos que hacen que nuestra historia sea única. ❤️ `,
+        firma: "Con todo mi amor ♡"
+      },
+      {
+        titulo: "Por muchos años más juntos",
+        texto: `Gracias por cada instante, por seguir a mi lado y por ser parte de mi vida. Te amo, y cada día que pasa te amo un poquito más. ❤️`,
+        firma: "Siempre tú y yo ♡"
+      }
+    ];
+    // ==============================================================
+    // EDITA SOLAMENTE ESTAS 25 LÍNEAS PARA PERSONALIZAR TUS FOTOS.
+    // Conserva las comillas y la coma al final de cada línea.
+    // Ejemplo: { foto: "1.jpeg", fecha: "18 de diciembre de 2021", mensaje: "Nuestro primer día juntos." },
+    // Puedes escribir cualquier fecha como texto. No es necesario cambiar el CSS.
+    // ==============================================================
+    const recuerdos = [
+      { foto: "1.jpeg", fecha: "Enero 2022", mensaje: "Nuestra primera salida❤️" },
+      { foto: "2.jpeg", fecha: "Marzo 2022", mensaje: "Tus locuras pendeja😂" },
+      { foto: "3.jpeg", fecha: "Abril 2022", mensaje: "En pandemia😷 siempre con mascarilla xD" },
+      { foto: "4.jpeg", fecha: "Julio 2022", mensaje: "En pandemia x2😷" },
+      { foto: "5.jpeg", fecha: "Julio 2023", mensaje: "En el parque de las leyendas🐼 conociendo la familia" },
+      { foto: "6.jpeg", fecha: "Junio 2022", mensaje: "tus 21 años🥳" },
+      { foto: "7.jpeg", fecha: "Octubre 2023", mensaje: "Saliendo a fiestas🥴" },
+      { foto: "8.jpeg", fecha: "2024", mensaje: "wuebiando en tu casa🤣" },
+      { foto: "9.jpeg", fecha: "Abril 2023", mensaje: "Nuestras salidas a tragar🤤" },
+      { foto: "10.jpeg", fecha: "Mayo 2023", mensaje: "Nuestro primer tatuaje💘" },
+      { foto: "11.jpeg", fecha: "Diciembre 2023", mensaje: "Pasando navidad juntos🧑🏼‍🎄" },
+      { foto: "12.jpeg", fecha: "Agosto 2023", mensaje: "El primer viaje juntos🚌" },
+      { foto: "13.jpeg", fecha: "Agosto 2023", mensaje: "Nuestra mejor foto🥰" },
+      { foto: "14.jpeg", fecha: "Diciembre 2024", mensaje: "Nuestro 3er aniversario🖤" },
+      { foto: "15.jpeg", fecha: "2024", mensaje: "Wuebiando🤣" },
+      { foto: "16.jpeg", fecha: "2024", mensaje: "Wuebiando x2🤣" },
+      { foto: "17.jpeg", fecha: "Agosto 2025", mensaje: "El primer concierto🎼" },
+      { foto: "18.jpeg", fecha: "Setiembre 2025", mensaje: "Mis 25 años🥳" },
+      { foto: "19.jpeg", fecha: "Setiembre 2025", mensaje: "En rosa nautica🍤" },
+      { foto: "20.jpeg", fecha: "Diciembre 2025", mensaje: "Nuestro 4to aniversario💍" },
+      { foto: "21.jpeg", fecha: "Abril 2026", mensaje: "En hablando wuebadas🎤" },
+      { foto: "22.jpeg", fecha: "Junio 2026", mensaje: "Tus 23 años🥳" },
+      { foto: "23.jpeg", fecha: "Julio 2026", mensaje: "Nustras salidas🍷" },
+      { foto: "24.jpeg", fecha: "Setiembre 2026", mensaje: "En el paint ball🎱" },
+      { foto: "25.jpeg", fecha: "2023", mensaje: "En mi graduación🎓  Gracias por estar en uno de los mejores dias de mi vida" },
+    ];
+    // ==============================================================
+    // A partir de aquí funciona automáticamente.
+    // ==============================================================
+    const story = document.getElementById('story');
+    const template = document.getElementById('memory-template');
+    const pad = n => String(n).padStart(2, '0');
+    const $ = id => document.getElementById(id);
+    let acceso = !ACTIVAR_BLOQUEO;
+    const music = $('music');
+    const dialog = $('passwordDialog');
+    const passwordInput = $('passwordInput');
+    const gateButton = $('gateButton');
+    const DAY = 86400000, HOUR = 3600000;
+    const start = Date.UTC(2021, 11, 18);
+    const fifth = Date.UTC(2026, 11, 18);
+    const fechaCumplida = () => Date.now() >= fifth + 5 * HOUR;
+    const puedeAbrir = () => SIMULAR_ANIVERSARIO || fechaCumplida();
+    recuerdos.forEach((recuerdo, i) => {
+      const fragment = template.content.cloneNode(true);
+      const section = fragment.querySelector('section');
+      section.id = `foto-${i + 1}`;
+      section.setAttribute('aria-label', `Recuerdo ${i + 1} de ${recuerdos.length}`);
+      fragment.querySelector('.moment-number').textContent = `${pad(i + 1)} / ${recuerdos.length}`;
+      const date = recuerdo.fecha || 'Fecha por agregar';
+      fragment.querySelector('.moment-date').textContent = date;
+      fragment.querySelector('.caption-date').textContent = date;
+      fragment.querySelector('.caption-message').textContent = recuerdo.mensaje || 'Aquí irá tu mensaje para este recuerdo.';
+      const img = fragment.querySelector('img');
+      const fallback = fragment.querySelector('.photo-fallback');
+      img.alt = `Nuestra foto ${i + 1}`;
+      fallback.querySelector('p').textContent = `Agrega ${recuerdo.foto}`;
+      img.addEventListener('error', () => { img.hidden = true; fallback.hidden = false; });
+      img.dataset.src = recuerdo.foto;
+      const prev = fragment.querySelector('.previous');
+      const next = fragment.querySelector('.next');
+      prev.addEventListener('click', () => goTo(i + 1));
+      next.addEventListener('click', () => goTo(i + 3));
+      if (i === recuerdos.length - 1) {
+        next.setAttribute('aria-label', 'Leer la siguiente dedicatoria');
+        fragment.querySelector('.memory-hint').textContent = 'Aún tengo algo más que decirte. ♡';
+      }
+      story.appendChild(fragment);
+    });
+    dedicatorias.forEach((carta, i) => {
+      const fragment = $('letter-template').content.cloneNode(true);
+      const section = fragment.querySelector('section');
+      const last = i === dedicatorias.length - 1;
+      section.id = `dedicatoria-${i + 1}`;
+      section.setAttribute('aria-label', `Dedicatoria final ${i + 1}`);
+      fragment.querySelector('.eyebrow').textContent = `✦  DEDICATORIA ${i + 1}  ✦`;
+      fragment.querySelector('h2').textContent = carta.titulo;
+      fragment.querySelector('.letter-card').textContent = carta.texto;
+      fragment.querySelector('.letter-signature').textContent = carta.firma;
+      const button = fragment.querySelector('[data-go]');
+      button.dataset.go = last ? '0' : String(3 + recuerdos.length + i);
+      button.firstChild.textContent = last ? 'Volver al inicio ' : 'Una última carta ';
+      button.querySelector('span').textContent = last ? '↺' : '↓';
+      story.appendChild(fragment);
+    });
+    const screens = [...story.querySelectorAll('.screen')];
+    const dots = document.getElementById('dots');
+    let active = 0;
+    const buttons = screens.map((screen, i) => {
+      const button = document.createElement('button');
+      const label = screen.id === 'inicio' ? 'Inicio' : screen.id === 'carta' ? 'Carta' : screen.classList.contains('final-letter') ? `Dedicatoria ${i - recuerdos.length - 1}` : `Foto ${i - 1}`;
+      button.type = 'button'; button.title = label; button.setAttribute('aria-label', label);
+      button.addEventListener('click', () => goTo(i));
+      dots.appendChild(button); return button;
+    });
+    function mark(index) {
+      active = index;
+      buttons.forEach((button, i) => {
+        button.classList.toggle('active', i === index);
+        if (i === index) button.setAttribute('aria-current', 'step'); else button.removeAttribute('aria-current');
+      });
+    }
+    function goTo(index) {
+      if (!acceso || index < 0 || index >= screens.length) return;
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      story.scrollTo({ top: screens[index].offsetTop, behavior: reduced || Math.abs(index - active) > 1 ? 'instant' : 'smooth' });
+      mark(index);
+    }
+    document.querySelectorAll('[data-go]').forEach(button => button.addEventListener('click', () => goTo(Number(button.dataset.go))));
+    let pending = false;
+    story.addEventListener('scroll', () => {
+      if (!acceso || pending) return;
+      pending = true;
+      requestAnimationFrame(() => {
+        const middle = story.scrollTop + story.clientHeight / 2;
+        let nearest = 0;
+        screens.forEach((screen, i) => { if (screen.offsetTop <= middle) nearest = i; });
+        mark(nearest); pending = false;
+      });
+    }, { passive: true });
+    mark(0);
+    // Deslizamiento vertical nativo y horizontal para pasar entre viñetas.
+    let touchX = 0, touchY = 0;
+    story.addEventListener('touchstart', e => { touchX = e.changedTouches[0].clientX; touchY = e.changedTouches[0].clientY; }, { passive: true });
+    story.addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) goTo(active + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+    document.addEventListener('keydown', e => {
+      if (!acceso || dialog.open || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (['ArrowDown', 'ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); goTo(active + 1); }
+      if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); goTo(active - 1); }
+      if (e.key === 'Home') { e.preventDefault(); goTo(0); }
+      if (e.key === 'End') { e.preventDefault(); goTo(screens.length - 1); }
+    });
+    // Contador calendario real, con medianoche de Perú (UTC-5).
+    function updateClock() {
+      const now = Date.now() - 5 * HOUR; // reloj civil de Perú, representado en UTC
+      const date = new Date(now);
+      let months = Math.max(0, (date.getUTCFullYear() - 2021) * 12 + date.getUTCMonth() - 11);
+      let anchor = Date.UTC(2021, 11 + months, 18);
+      if (now < anchor && months > 0) anchor = Date.UTC(2021, 11 + --months, 18);
+      const remaining = Math.max(0, now - anchor);
+      $('years').textContent = Math.floor(months / 12);
+      $('months').textContent = months % 12;
+      $('days').textContent = Math.floor(remaining / DAY);
+      $('clock').textContent = [Math.floor(remaining / HOUR) % 24, Math.floor(remaining / 60000) % 60, Math.floor(remaining / 1000) % 60].map(pad).join(' : ');
+      $('totalDays').textContent = Math.floor(Math.max(0, now - start) / DAY);
+      if (now < fifth) {
+        const seconds = Math.ceil((fifth - now) / 1000);
+        $('anniversaryLabel').textContent = 'Faltan para nuestros 5 años';
+        $('countdown').textContent = `${Math.floor(seconds / 86400)}d · ${pad(Math.floor(seconds / 3600) % 24)}h : ${pad(Math.floor(seconds / 60) % 60)}m : ${pad(seconds % 60)}s`;
+      } else {
+        $('anniversaryLabel').textContent = now < fifth + DAY ? '¡Hoy cumplimos 5 años!' : 'Nuestros 5 años juntos';
+        $('countdown').textContent = '5 años de nuestra historia ♡';
+      }
+    }
+    // Música: el navegador permite reproducirla tras una interacción real.
+    // El atributo loop repite la canción completa sin reiniciarla al tocar.
+    function startMusic() {
+      if (!music.paused) return;
+      music.play().catch(() => { /* Si el navegador lo impide, reintentar al siguiente toque. */ });
+    }
+    document.addEventListener('click', startMusic, true);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') startMusic();
+    }, true);
+
+    function actualizarBloqueo() {
+      if (acceso) return;
+      const listo = puedeAbrir();
+      $('introTitle').textContent = listo ? 'Feliz aniversario' : 'Una sorpresa para ti';
+      $('gateStatus').textContent = listo
+        ? '♡ ¡Nuestra historia ya está lista para ti!'
+        : '🔒 Nuestra historia se abrirá al cumplir cinco años.';
+      gateButton.hidden = !listo;
+      $('gateHint').textContent = listo
+        ? (SIMULAR_ANIVERSARIO && !fechaCumplida() ? 'Modo de prueba · toca la pantalla para introducir la contraseña.' : 'Toca cualquier parte de la pantalla para introducir la contraseña.')
+        : 'Toca la pantalla para escuchar nuestra canción.';
+      if (!listo && dialog.open) dialog.close();
+    }
+    function abrirHistoria() {
+      acceso = true;
+      if (dialog.open) dialog.close();
+      document.body.classList.remove('locked');
+      $('gate').hidden = true;
+      $('introTitle').textContent = 'Feliz aniversario';
+      dots.removeAttribute('inert');
+      screens.slice(1).forEach(screen => screen.removeAttribute('inert'));
+      story.querySelectorAll('img[data-src]').forEach(img => { img.src = img.dataset.src; });
+      story.scrollTop = 0;
+      mark(0);
+    }
+    function pedirContrasena() {
+      if (acceso || !puedeAbrir() || dialog.open) return;
+      passwordInput.value = '';
+      passwordInput.removeAttribute('aria-invalid');
+      $('passwordError').textContent = '';
+      dialog.showModal();
+      passwordInput.focus();
+    }
+    $('inicio').addEventListener('click', pedirContrasena);
+    $('closePassword').addEventListener('click', () => dialog.close());
+    $('passwordForm').addEventListener('submit', e => {
+      e.preventDefault();
+      if (!puedeAbrir()) { dialog.close(); actualizarBloqueo(); return; }
+      if (passwordInput.value.trim() === CONTRASENA) {
+        abrirHistoria();
+      } else {
+        $('passwordError').textContent = 'Contraseña incorrecta. Inténtalo otra vez. ♡';
+        passwordInput.setAttribute('aria-invalid', 'true');
+        passwordInput.select();
+      }
+    });
+    // No se guarda el acceso: al recargar o volver a abrir se pide otra vez.
+    if (acceso) abrirHistoria();
+    else {
+      dots.setAttribute('inert', '');
+      screens.slice(1).forEach(screen => screen.setAttribute('inert', ''));
+      actualizarBloqueo();
+    }
+    // También se desbloquea la opción de contraseña sin recargar, a medianoche.
+    function tick() { updateClock(); actualizarBloqueo(); }
+    tick(); setInterval(tick, 1000);
+    document.addEventListener('visibilitychange', tick);
+    window.addEventListener('pageshow', e => { if (e.persisted && ACTIVAR_BLOQUEO) location.reload(); });
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>
